@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{% block title %}{{app_name}}{% endblock %}</title>
+<style>
+:root{--bg:#f7f5fc;--card:#fff;--ink:#1f1833;--mute:#665f7a;--line:#e0daee;--go:#6d28d9;--bad:#a8321f;--warn:#fff3d1}
+@media(prefers-color-scheme:dark){:root{--bg:#13101c;--card:#1d1829;--ink:#eeeaf7;--mute:#a79fbd;--line:#352d49;--go:#b698ff;--bad:#ff9682;--warn:#3b3115}}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1080px;margin:auto;padding:24px 16px 64px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:26px;margin:0}h2{font-size:18px;margin:0 0 12px}.sub{color:var(--mute);margin:0}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}.wide{margin-top:16px}
+label{display:block;font-size:14px;font-weight:600;margin-bottom:12px}label small{font-weight:400;color:var(--mute)}
+input,select,textarea{width:100%;margin-top:4px;padding:9px 10px;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:7px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{font:inherit;font-weight:600;padding:8px 14px;border-radius:7px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button.main{background:var(--go);border-color:var(--go);color:var(--card)}a{color:var(--go)}:focus-visible{outline:2px solid var(--go);outline-offset:2px}
+.note{background:var(--warn);border-radius:8px;padding:10px 14px;margin-top:16px;overflow-wrap:anywhere}
+.rule{border-top:1px solid var(--line);padding:14px 0}.rule:first-of-type{border-top:0;padding-top:0}.off{opacity:.55}.rule p{margin:4px 0;overflow-wrap:anywhere;white-space:pre-wrap}
+.acts{display:flex;gap:8px;align-items:center;margin-top:8px}.acts form{margin:0}.acts button{font-size:14px;padding:4px 10px}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px;border-top:1px solid var(--line);vertical-align:top}th{color:var(--mute);border:0}td.msg{max-width:260px;overflow-wrap:anywhere}
+.failed{color:var(--bad);font-weight:600}.sent{color:var(--go);font-weight:600}
+.top{display:flex;gap:8px 16px;align-items:center;flex-wrap:wrap;padding-bottom:16px;margin-bottom:20px;border-bottom:1px solid var(--line)}.top b{font-size:20px;margin-right:auto}.top form{margin:0}
+.narrow{max-width:420px;margin:8vh auto 0}.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px;margin-top:16px}.cards h2{margin-bottom:4px}.warn{color:var(--bad);font-weight:600}.checkline{display:flex;gap:8px;align-items:center}.checkline input{width:auto;margin:0}details{border:1px solid var(--line);border-radius:7px;padding:10px 12px;margin-bottom:12px}summary{font-weight:600;cursor:pointer}details[open] summary{margin-bottom:12px}.quick{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px;font-size:14px}.quick button{font-size:14px;padding:4px 10px}.danger{color:var(--bad)}.pick{display:flex;gap:10px;align-items:center;font-size:16px}.pick input{width:auto;margin:0}td .acts{margin:0;flex-wrap:wrap}.legal{max-width:680px}.legal h2{margin-top:24px}
+{% block css %}{% endblock %}</style></head><body><main>
+{% if user %}<nav class="top"><b>{{app_name}}</b>{% if user.role=='admin' %}<a href="/admin">Clients</a>{% endif %}<a href="/?mine=1">Pages</a>
+<form method="post" action="/logout"><input type="hidden" name="csrf" value="{{csrf}}"><button>Log out</button></form></nav>
+{% if owner.id!=user.id %}<div class="note" style="margin:0 0 16px"><form method="post" action="/admin/back"><input type="hidden" name="csrf" value="{{csrf}}">You are managing <b>{{owner.name}}</b>. <button>Back to clients</button></form></div>{% endif %}
+{% if dry %}<div class="note" style="margin:0 0 16px"><b>Test mode.</b> Nothing is sent to real people.</div>{% endif %}{% endif %}
+{% for m in get_flashed_messages() %}<div class="note" role="status" style="margin:0 0 16px">{{m}}</div>{% endfor %}
+{% block body %}{% endblock %}</main></body></html>

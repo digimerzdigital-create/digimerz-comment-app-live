@@ -1,0 +1,16 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      PORT: "8000"
+    volumes: ["./data:/data"]
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    command: caddy reverse-proxy --from ${PUBLIC_URL} --to app:8000
+    ports: ["80:80", "443:443"]
+    volumes: ["caddy:/data"]
+volumes:
+  caddy:

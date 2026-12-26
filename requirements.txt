@@ -1,0 +1,5 @@
+flask>=3
+requests>=2.31
+waitress>=3
+python-dotenv>=1
+cryptography>=42

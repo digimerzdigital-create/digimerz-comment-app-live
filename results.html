@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}Results | {{app_name}}{% endblock %}{% block body %}
+<header><div><h1>Results and contacts</h1><p class="sub"><a href="/p/{{page.id}}">Back to {{page.name}}</a></p></div><a href="/p/{{page.id}}/contacts.csv">Download contacts (CSV)</a></header>
+<section class="wide"><h2>Last 30 days</h2><p>{{total.sent}} replies sent to {{total.people}} people. {{leads.emails or 0}} emails and {{leads.phones or 0}} phone numbers collected so far.</p>
+<div class="scroll"><table><tr><th>Rule</th><th>Replies sent</th><th>People</th></tr>{% for r in by_rule %}<tr><td>{{r.rule}}</td><td>{{r.sent}}</td><td>{{r.people}}</td></tr>{% else %}<tr><td colspan="3" class="sub">Nothing sent yet.</td></tr>{% endfor %}</table></div></section>
+<section class="wide"><h2>Contacts</h2><div class="scroll"><table><tr><th>Name</th><th>Where</th><th>Email</th><th>Phone</th><th>Last seen</th><th></th></tr>
+{% for c in contacts %}<tr><td>{{c.name or 'Name not shared'}}</td><td>{{c.platform|title}}</td><td>{{c.email}}</td><td>{{c.phone}}</td><td>{{c.last_at|when}}</td><td><div class="acts"><form method="post" action="/p/{{page.id}}/contacts/{{c.id}}/delete" onsubmit="return confirm('Delete this contact and their messages?')"><input type="hidden" name="csrf" value="{{csrf}}"><button class="danger">Delete</button></form></div></td></tr>
+{% else %}<tr><td colspan="6" class="sub">People who comment or message will show up here.</td></tr>{% endfor %}</table></div></section>{% endblock %}

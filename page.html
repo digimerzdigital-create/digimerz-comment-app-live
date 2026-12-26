@@ -1,0 +1,43 @@
+{% extends "base.html" %}{% block title %}{{page.name}} | {{app_name}}{% endblock %}{% block body %}{% macro tok() %}<input type="hidden" name="csrf" value="{{csrf}}">{% endmacro %}
+{% macro opt(v,t,cur) %}<option value="{{v}}" {{'selected' if v==cur}}>{{t}}</option>{% endmacro %}
+<header><div><h1>{{page.name}}</h1><p class="sub">{{'@'+page.ig_name+'. ' if page.ig_name else ''}}Last 24 hours: {{counts.get('sent',0)}} sent, {{counts.get('failed',0)}} failed, {{counts.get('skipped',0)}} skipped</p></div>
+<div class="acts"><a href="/p/{{page.id}}/results">Results and contacts</a><form method="post" action="/p/{{page.id}}/pause">{{tok()}}<button class="{{'main' if page.paused}}">{{'Resume replies' if page.paused else 'Pause replies'}}</button></form>
+<form method="post" action="/p/{{page.id}}/disconnect" onsubmit="return confirm('Disconnect this Page and delete its rules and activity? This cannot be undone.')">{{tok()}}<button class="danger">Disconnect</button></form></div></header>
+{% if page.broken %}<div class="note"><b>Reconnect needed.</b> Meta no longer accepts this connection. Go to <a href="/?mine=1">Pages</a> and press Connect. Your rules are kept.</div>{% endif %}
+{% if page.paused %}<div class="note"><b>Paused.</b> New messages are logged but get no reply.</div>{% endif %}
+<div class="grid"><section><h2>{{'Edit rule' if edit else 'New rule'}}</h2><div class="quick">Start from: <button type="button" data-x="price">Price list</button><button type="button" data-x="link">Send a link</button><button type="button" data-x="lead">Collect leads</button></div><form id="rule" method="post" action="/p/{{page.id}}/rules">{{tok()}}
+<input type="hidden" name="id" value="{{edit.id if edit else ''}}">
+<label>Name<input name="name" required maxlength="80" value="{{edit.name if edit else ''}}" placeholder="Price list"></label>
+<div class="two"><label>When someone<select name="source">{{opt('comment','Comments',edit.source if edit)}}{{opt('dm','Sends a DM',edit.source if edit)}}{{opt('story','Replies to a story',edit.source if edit)}}{{opt('mention','Mentions you in a story',edit.source if edit)}}</select></label>
+<label>On<select name="platform">{{opt('both','Both',edit.platform if edit)}}{{opt('instagram','Instagram',edit.platform if edit)}}{{opt('facebook','Facebook',edit.platform if edit)}}</select></label></div>
+<label id="kw">Keywords <small>separate with commas; leave empty to match everything</small><input name="keywords" value="{{edit.keywords if edit else ''}}" placeholder="price, rate, kitna"></label>
+<label id="pi">Post ID <small>optional, comments only</small><input name="post_id" value="{{edit.post_id if edit else ''}}"></label>
+<label id="cr">Public comment reply <small>optional; one per line, and one is picked at random</small><textarea name="comment_reply" rows="3" maxlength="1000" placeholder="Sent you a DM!&#10;Check your inbox">{{edit.comment_reply or '' if edit else ''}}</textarea></label>
+<label>DM to send <small>leave empty to only reply to the comment</small><textarea name="reply" rows="4" maxlength="1000" placeholder="Hi! Here is our price list: ... (Automated reply. Send STOP to opt out.)">{{edit.reply if edit else ''}}</textarea></label>
+<details {{'open' if edit and (edit.button_url or edit.follow or edit.ask)}}><summary>Link button, follow check and questions</summary>
+<div class="two"><label>Button label<input name="button_text" maxlength="20" value="{{edit.button_text if edit else ''}}" placeholder="View catalogue"></label><label>Button link<input name="button_url" type="url" value="{{edit.button_url if edit else ''}}" placeholder="https://"></label></div>
+<label class="checkline"><input type="checkbox" name="follow" {{'checked' if edit and edit.follow}}><span>Ask them to follow first <small>Instagram only</small></span></label>
+<label>Follow message <small>optional, a standard one is used if empty</small><input name="follow_text" maxlength="600" value="{{edit.follow_text if edit else ''}}"></label>
+<label>Before sending, ask for<select name="ask">{{opt('','Nothing',edit.ask if edit)}}{{opt('email','Email address',edit.ask if edit)}}{{opt('phone','Phone number',edit.ask if edit)}}</select></label>
+<label>Question <small>optional, a standard one is used if empty</small><input name="ask_text" maxlength="600" value="{{edit.ask_text if edit else ''}}"></label></details>
+<button class="main">Save rule</button> {% if edit %}<a href="/p/{{page.id}}">Cancel</a>{% endif %}</form></section>
+<div><section><h2>Your rules</h2>{% for r in rules %}<div class="rule {{'' if r.active else 'off'}}"><b>{{r["name"]}}</b>{{'' if r.active else ' (off)'}}
+<p class="sub">{{{'comment':'Comment','dm':'DM','story':'Story reply','mention':'Story mention'}[r.source]}} on {{'Instagram and Facebook' if r.platform=='both' else r.platform|title}}: {{r.keywords or 'any message'}}</p>{% if r.comment_reply %}<p><b>Comment reply:</b> {{r.comment_reply}}</p>{% endif %}{% if r.reply %}<p><b>DM:</b> {{r.reply}}</p>{% endif %}{% if r.button_url %}<p><b>Button:</b> {{r.button_text}}, {{r.button_url}}</p>{% endif %}{% if r.follow or r.ask %}<p class="sub">First: {{'follow check' if r.follow}}{{', then ' if r.follow and r.ask}}{{'asks for '+r.ask if r.ask}}</p>{% endif %}
+<div class="acts"><a href="/p/{{page.id}}?edit={{r.id}}">Edit</a><form method="post" action="/p/{{page.id}}/rules/{{r.id}}/toggle">{{tok()}}<button>{{'Turn off' if r.active else 'Turn on'}}</button></form>
+<form method="post" action="/p/{{page.id}}/rules/{{r.id}}/delete" onsubmit="return confirm('Delete this rule?')">{{tok()}}<button>Delete</button></form></div></div>
+{% else %}<p class="sub">No rules yet. Add your first one with the form.</p>{% endfor %}</section>
+<section class="wide"><h2>Try a message</h2><form method="post" action="/p/{{page.id}}/try">{{tok()}}<div class="two"><label>Type<select name="source">{{opt('comment','Comment','')}}{{opt('dm','DM','')}}{{opt('story','Story reply','')}}{{opt('mention','Story mention','')}}</select></label>
+<label>On<select name="platform">{{opt('instagram','Instagram','')}}{{opt('facebook','Facebook','')}}</select></label></div>
+<label>Message<input name="text" required placeholder="price please"></label><label>Post ID <small>optional</small><input name="post_id"></label><button>See which rule matches</button></form></section></div></div>
+<section class="wide"><h2>Activity</h2><div class="scroll"><table><tr><th>Time</th><th>Where</th><th>They wrote</th><th>Rule</th><th>Result</th></tr>
+{% for l in logs %}<tr><td>{{l.at|when}}</td><td>{{l.platform|title}} {{{'dm':'DM','story':'story reply','mention':'story mention','button':'button tap'}.get(l.source,l.source)}}</td><td class="msg">{{l.incoming}}</td><td>{{l.rule}}</td><td class="msg"><span class="{{l.status}}">{{l.status|capitalize}}</span> {{l.detail}}</td></tr>
+{% else %}<tr><td colspan="5" class="sub">Comments and DMs will show up here.</td></tr>{% endfor %}</table></div></section>
+<script>
+const f=document.getElementById('rule'),by=i=>document.getElementById(i);
+function show(){const s=f.source.value;by('cr').hidden=by('pi').hidden=s!='comment';by('kw').hidden=s=='mention'}
+f.source.onchange=show;show();
+const X={price:{name:'Price list',keywords:'price, rate, cost, kitna',comment_reply:'Sent you a DM!\nCheck your inbox',reply:'Hi! Here is our price list: '},
+link:{name:'Send a link',keywords:'link',comment_reply:'Link sent, check your DMs',reply:'Hi! Here is the link you asked for.',button_text:'Open link',button_url:'https://'},
+lead:{name:'Collect leads',keywords:'info, details',comment_reply:'Sent you a DM!',reply:'Thank you! Our team will contact you soon.',ask:'phone',ask_text:'Hi! Reply with your phone number and our team will share the details.'}};
+document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const v=X[b.dataset.x];f.source.value='comment';for(const k of ['name','keywords','comment_reply','reply','button_text','button_url','ask','ask_text'])f.elements[k].value=v[k]||'';f.querySelector('details').open=!!(v.ask||v.button_url);show();f.elements.reply.focus()});
+</script>{% endblock %}

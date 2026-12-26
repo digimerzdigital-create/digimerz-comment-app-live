@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block body %}<section class="narrow"><h1>{{app_name}}</h1>
+{% if mode=='login' %}<p class="sub" style="margin-bottom:16px">Log in to manage your replies</p><form method="post"><input type="hidden" name="csrf" value="{{csrf}}">
+<label>Email<input type="email" name="email" required autocomplete="username"></label><label>Password<input type="password" name="password" required autocomplete="current-password"></label><button class="main">Log in</button></form>
+<p class="sub" style="margin-top:16px">Forgot your password? Ask your account manager for a new link.</p>
+{% elif who %}<p class="sub" style="margin-bottom:16px">Set a password for {{who.email}}</p><form method="post"><input type="hidden" name="csrf" value="{{csrf}}">
+<input type="hidden" autocomplete="username" value="{{who.email}}"><label>New password <small>at least 10 characters</small><input type="password" name="password" required minlength="10" autocomplete="new-password"></label><button class="main">Save and log in</button></form>
+{% else %}<p>This link was already used or has expired. Ask for a new one, or <a href="/login">log in</a>.</p>{% endif %}</section>{% endblock %}
